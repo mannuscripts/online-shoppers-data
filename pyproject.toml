@@ -1,0 +1,27 @@
+[project]
+name = "online-shoppers-purchase-prediction"
+version = "0.1.0"
+description = "ML Zoomcamp Capstone 1: predict whether an online shopping session ends in a purchase"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "uvicorn",
+    "xgboost",
+]
+
+[dependency-groups]
+# Only needed for the notebook, EDA and testing the service, not inside the Docker image
+dev = [
+    "jupyter",
+    "matplotlib",
+    "seaborn",
+    "requests",
+]
+
+[tool.uv]
+# This is an application, not a library, so uv only installs its dependencies
+package = false

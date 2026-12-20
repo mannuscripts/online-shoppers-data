@@ -1,0 +1,149 @@
+# Online Shoppers Purchase Prediction
+
+Capstone 1 project for the [Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) (DataTalks.Club, 2026 cohort).
+
+<!-- TODO before submitting: replace every TODO below, remove these comments, and check that every command in this README works on a fresh clone. -->
+
+## Problem description
+
+An online store wants to know, while a visitor is still browsing, how likely that session is to end in a purchase.
+
+Most sessions on an e-commerce site end without buying anything. If the store can score each live session, it can act on the ones that are likely to convert but still hesitating: show a chat offer, a discount or free-shipping banner, or simply avoid interrupting visitors who are going to buy anyway.
+
+This project trains a binary classifier on browsing statistics from past sessions (pages visited, time on each page type, bounce and exit rates, month, visitor type and more) and predicts the probability that a session ends with a transaction (`Revenue = True`).
+
+**How the model is used:** the model runs as a web service. The website backend sends the current session's statistics as JSON to the `/predict` endpoint and gets back a purchase probability and a yes/no decision, which it can use to decide whether to show an offer.
+
+<!-- TODO: once the model is trained, add one or two sentences on the chosen metric (e.g. ROC AUC) and the final score on the test set. -->
+
+## Dataset
+
+- **Name:** Online Shoppers Purchasing Intention Dataset
+- **Source:** [UCI Machine Learning Repository, dataset 468](https://archive.ics.uci.edu/dataset/468)
+- **Size:** 12,330 sessions, 17 features and the target `Revenue`
+- **Target balance:** 10,422 sessions without a purchase and 1,908 with one (about 15.5% positive), so the classes are imbalanced
+- **Missing values:** none, according to the UCI page
+- **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Citation:** Sakar, C. & Kastro, Y. (2018). Online Shoppers Purchasing Intention Dataset [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q
+
+Each row is one session. The sessions cover one year, and each belongs to a different user.
+
+| Feature | Description |
+| --- | --- |
+| `Administrative`, `Informational`, `ProductRelated` | Number of pages of each type visited in the session |
+| `Administrative_Duration`, `Informational_Duration`, `ProductRelated_Duration` | Time spent on each page type |
+| `BounceRates`, `ExitRates`, `PageValues` | Google Analytics metrics for the pages visited |
+| `SpecialDay` | Closeness of the visit to a special day such as Mother's Day or Valentine's Day |
+| `Month`, `Weekend` | When the session happened |
+| `OperatingSystems`, `Browser`, `Region`, `TrafficType` | Encoded technical and traffic-source information |
+| `VisitorType` | Returning or new visitor |
+| `Revenue` | **Target:** whether the session ended in a purchase |
+
+### Getting the data
+
+The CSV is small (about 1 MB), so it is committed to this repository in `data/online_shoppers_intention.csv`.
+
+To download it again from the official source:
+
+```bash
+uv run python download_data.py
+```
+
+The script downloads the ZIP file from the UCI repository and extracts `online_shoppers_intention.csv` into `data/`.
+
+Manual alternative: open the [UCI dataset page](https://archive.ics.uci.edu/dataset/468), click **Download**, unzip the file and place `online_shoppers_intention.csv` in the `data/` folder.
+
+## Project structure
+
+```
+.
+├── README.md
+├── pyproject.toml          # dependencies (managed with uv)
+├── uv.lock                 # exact versions, created by `uv sync`
+├── .python-version         # Python version used by uv
+├── download_data.py        # downloads the dataset from UCI
+├── data/
+│   └── online_shoppers_intention.csv
+├── notebook.ipynb          # data preparation, EDA, model selection and tuning
+├── train.py                # TODO: trains the final model and saves it to model.bin
+├── predict.py              # TODO: FastAPI service that loads the model and serves /predict
+└── Dockerfile              # TODO: container for the prediction service
+```
+
+## How to run
+
+### 1. Set up the environment
+
+This project uses [uv](https://docs.astral.sh/uv/) to manage Python and the virtual environment.
+
+```bash
+# install uv (Linux / macOS); see the uv docs for Windows
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# clone the repository and enter it
+git clone https://github.com/<your-username>/<repo-name>.git   # TODO: real URL
+cd <repo-name>
+
+# create the virtual environment in .venv and install all dependencies
+uv sync
+```
+
+`uv sync` creates the virtual environment in `.venv/` and installs the exact versions from `uv.lock`. To activate it:
+
+```bash
+source .venv/bin/activate        # Linux / macOS
+.venv\Scripts\activate           # Windows
+```
+
+Or skip activation and prefix commands with `uv run`.
+
+### 2. Run the notebook
+
+```bash
+uv run jupyter notebook notebook.ipynb
+```
+
+### 3. Train the final model
+
+<!-- TODO: fill in once train.py exists -->
+
+```bash
+uv run python train.py
+```
+
+This saves the trained model to `model.bin`.
+
+### 4. Run the prediction service locally
+
+<!-- TODO: fill in once predict.py exists; adjust the port if needed -->
+
+```bash
+uv run uvicorn predict:app --host 0.0.0.0 --port 9696
+```
+
+Example request:
+
+```bash
+curl -X POST http://localhost:9696/predict \
+  -H "Content-Type: application/json" \
+  -d '{"TODO": "add an example session from the test set"}'
+```
+
+### 5. Run with Docker
+
+<!-- TODO: fill in once the Dockerfile exists -->
+
+```bash
+docker build -t online-shoppers .
+docker run -it --rm -p 9696:9696 online-shoppers
+```
+
+Then send the same request as in step 4.
+
+## Results
+
+<!-- TODO: summarise the EDA findings, the models compared (linear and tree-based), the tuning, and why the final model was chosen. A small table of validation scores works well here. -->
+
+## Cloud deployment (optional bonus)
+
+<!-- TODO: if deployed, add the steps, the URL and a screenshot or video. Otherwise delete this section. -->
