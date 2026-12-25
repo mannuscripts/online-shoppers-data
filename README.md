@@ -54,14 +54,13 @@ Manual alternative: open the [UCI dataset page](https://archive.ics.uci.edu/data
 ## Project structure
 
 ```mermaid
-flowchart LR
-    csv[("Past sessions<br/>(CSV)")] --> notebook["notebook.ipynb<br/>analysis and model choice"]
-    csv --> train["train.py"]
-    notebook -- "features and<br/>parameters" --> train
-    train --> model["model.bin"]
-    model --> service["predict.py<br/>web service"]
-    store["Store website"] -- "current session" --> service
+flowchart TD
+    store["Store website"] -- "current session" --> service["predict.py<br/>web service"]
     service -- "purchase probability,<br/>yes or no" --> store
+    csv[("Past sessions (CSV)")] --> notebook["notebook.ipynb<br/>analysis and model choice"]
+    csv --> train["train.py<br/>final model"]
+    notebook -- "features and parameters" --> train
+    train -- "model.bin" --> service
 ```
 
 ```
