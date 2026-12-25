@@ -30,11 +30,11 @@ def main() -> None:
         csv_files = [name for name in zf.namelist() if name.endswith(".csv")]
         if not csv_files:
             raise RuntimeError(f"No CSV file found in {ZIP_PATH}: {zf.namelist()}")
-        member = csv_files[0]
-        target = DATA_DIR / CSV_NAME
-        with zf.open(member) as src, open(target, "wb") as dst:
-            dst.write(src.read())
+        # Read it all before writing: a damaged ZIP must not erase the CSV that is already there
+        content = zf.read(csv_files[0])
 
+    target = DATA_DIR / CSV_NAME
+    target.write_bytes(content)
     ZIP_PATH.unlink()
     print(f"Saved {target}")
 
