@@ -95,8 +95,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 source $HOME/.local/bin/env      # so that this terminal finds uv
 
 # clone the repository and enter it
-git clone https://github.com/mannuscripts/online-shoppers-data.git
-cd online-shoppers-data
+git clone https://github.com/mannuscripts/online-shoppers-purchase-prediction.git
+cd online-shoppers-purchase-prediction
 
 # create the virtual environment in .venv and install all dependencies
 uv sync
