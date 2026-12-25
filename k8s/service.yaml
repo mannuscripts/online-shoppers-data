@@ -1,0 +1,11 @@
+# One fixed address for all the copies: each connection goes to one that is ready.
+# It is only visible inside the cluster; `kubectl port-forward` opens it on this computer
+apiVersion: v1
+kind: Service
+metadata:
+  name: online-shoppers
+spec:
+  selector:
+    app: online-shoppers
+  ports:
+    - port: 9696

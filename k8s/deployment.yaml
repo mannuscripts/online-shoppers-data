@@ -1,0 +1,43 @@
+# Keeps two copies of the prediction service running and replaces one that stops answering
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: online-shoppers
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: online-shoppers
+  template:
+    metadata:
+      labels:
+        app: online-shoppers
+    spec:
+      containers:
+        - name: online-shoppers
+          image: online-shoppers:v1
+          # The image is built locally and loaded into the cluster, not downloaded
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 9696
+          # Measured: one copy uses about 130 MiB and starts in 4 seconds with 1 CPU
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          # A copy only gets requests while /health answers
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9696
+            periodSeconds: 5
+          # A copy that stops answering for about 30 seconds is restarted
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9696
+            initialDelaySeconds: 30
+            periodSeconds: 10

@@ -2,8 +2,6 @@
 
 Capstone 1 project for the [Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) (DataTalks.Club, 2026 cohort).
 
-<!-- TODO before submitting: replace every TODO below, remove these comments, and check that every command in this README works on a fresh clone. -->
-
 ## Problem description
 
 An online store wants to know, while a visitor is still browsing, how likely that session is to end in a purchase.
@@ -67,7 +65,11 @@ Manual alternative: open the [UCI dataset page](https://archive.ics.uci.edu/data
 ├── notebook.ipynb          # data preparation, EDA, model selection and tuning
 ├── train.py                # trains the final model and saves it to model.bin
 ├── predict.py              # FastAPI service that loads the model and serves /predict
-└── Dockerfile              # container for the prediction service
+├── Dockerfile              # container for the prediction service
+├── k8s/
+│   ├── deployment.yaml     # runs two copies of the container on Kubernetes
+│   └── service.yaml        # gives the copies one address
+└── images/                 # screenshot shown in this README
 ```
 
 ## How to run
@@ -164,6 +166,38 @@ docker run -it --rm -p 9696:9696 online-shoppers
 
 Then send the same request as in step 4.
 
+### 6. Deploy to Kubernetes
+
+The files in `k8s/` run the service on a Kubernetes cluster, as two copies of the container behind one address. A copy only gets requests while `/health` answers, and a copy that hangs is restarted.
+
+These steps use [kind](https://kind.sigs.k8s.io/), the tool from the course. It creates a cluster inside Docker, so there is nothing to pay and no cloud account to set up. You need Docker running, plus [kubectl](https://kubernetes.io/docs/tasks/tools/) and [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation). If the service from step 4 or 5 is still running, stop it first, because it uses the same port.
+
+```bash
+# create a local cluster
+kind create cluster --name online-shoppers
+
+# build the image and load it into the cluster
+docker build -t online-shoppers:v1 .
+kind load docker-image online-shoppers:v1 --name online-shoppers
+
+# start the service and wait until both copies are ready
+kubectl apply -f k8s/
+kubectl rollout status deployment/online-shoppers
+
+# open the service on this computer (keep this command running)
+kubectl port-forward service/online-shoppers 9696
+```
+
+Then, in another terminal, send the same request as in step 4. This is the test on the cluster: both copies are running, the service answers, and the log shows which copy got the request.
+
+![Terminal with the two copies of the service running on Kubernetes, the answer to the request and the log line of the copy that answered it](images/kubernetes.png)
+
+To delete the cluster with everything in it:
+
+```bash
+kind delete cluster --name online-shoppers
+```
+
 ## Results
 
 The full analysis is in [notebook.ipynb](notebook.ipynb). In short:
@@ -206,7 +240,3 @@ In practice, with the 0.20 threshold the service says "yes" to 31% of the test s
 - The data describes finished sessions. Early in a visit there are fewer pages and seconds than in the sessions the model was trained on, so the first scores are less reliable.
 - It covers one year of a single store, without January and April. November may not always be this strong, so the model should be retrained as new data comes in.
 - The dataset doesn't document how the Google Analytics metrics were calculated. Leaving them out is a conclusion from the data, explained in section 4.5 of the notebook.
-
-## Cloud deployment (optional bonus)
-
-<!-- TODO: if deployed, add the steps, the URL and a screenshot or video. Otherwise delete this section. -->
