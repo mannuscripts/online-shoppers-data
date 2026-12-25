@@ -13,14 +13,19 @@ dependencies = [
 ]
 
 [dependency-groups]
-# Only needed for the notebook and for testing the service, not inside the Docker image
+# Only needed for the notebook and the tests, not inside the Docker image
 dev = [
+    "httpx2",
     "jupyter",
     "matplotlib",
+    "pytest",
     "seaborn",
-    "requests",
     "xgboost",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
 
 [tool.uv]
 # This is an application, not a library, so uv only installs its dependencies
