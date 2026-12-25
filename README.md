@@ -14,7 +14,7 @@ This project trains a binary classifier on browsing statistics from past session
 
 **How the model is used:** the model runs as a web service. The website backend sends the current session's statistics as JSON to the `/predict` endpoint and gets back a purchase probability and a yes/no decision, which it can use to decide whether to show an offer.
 
-<!-- TODO: once the model is trained, add one or two sentences on the chosen metric (e.g. ROC AUC) and the final score on the test set. -->
+**How good it is:** the model is measured with ROC AUC, which says how well it ranks the sessions that buy above the ones that don't (0.5 is a coin toss, 1 is perfect). The final model scores **0.765** on sessions it had never seen, and the sessions it flags buy about twice as often as the average one.
 
 ## Dataset
 
@@ -166,7 +166,46 @@ Then send the same request as in step 4.
 
 ## Results
 
-<!-- TODO: summarise the EDA findings, the models compared (linear and tree-based), the tuning, and why the final model was chosen. A small table of validation scores works well here. -->
+The full analysis is in [notebook.ipynb](notebook.ipynb). In short:
+
+### What the data shows
+
+- **Only 15.5% of the sessions end in a purchase.** Always answering "no" would be right 84.5% of the time, so accuracy says little here.
+- **Time on product pages** is, taken alone, the most informative feature the store has during the visit. The purchase rate goes from 2% with no time to 25% above 30 minutes.
+- **November** has 24% of the sessions and 40% of the purchases, and **new visitors** buy more often than returning ones (25% against 14%).
+- **`PageValues` is left out of the model.** It looks like the best feature by far, but the data suggests that it already includes the purchase itself. `BounceRates` and `ExitRates` are left out too, because they also seem to be calculated after the session ends. With the three of them the ROC AUC would be 0.93, but the store would not have these numbers during the visit.
+
+### Models
+
+Four models were tuned with 5-fold cross-validation on 80% of the sessions. The score is the average over the five parts, with the standard deviation between them.
+
+| Model | Best parameters | ROC AUC |
+| --- | --- | --- |
+| Logistic regression | log transform and scaling, `alpha=1` | 0.738 ± 0.009 |
+| Decision tree | `max_depth=6`, `min_samples_leaf=50` | 0.739 ± 0.013 |
+| **Random forest (final)** | 200 trees, `max_depth=15`, `min_samples_leaf=5` | **0.766 ± 0.012** |
+| XGBoost | 300 trees, `learning_rate=0.05`, `max_depth=4`, `min_child_weight=10` | 0.768 ± 0.010 |
+
+The random forest and XGBoost tie: the gap between them is much smaller than the variation between the five parts. The random forest is the final model because the service then only needs scikit-learn, while XGBoost would add more than 260 MB of downloads to the Docker image.
+
+### Final model on the test set
+
+The test set is the other 20% of the sessions. No model was trained or tuned on it.
+
+| Metric | Cross-validation | Test |
+| --- | --- | --- |
+| ROC AUC | 0.766 | 0.765 |
+| Sessions flagged with a "yes" | 0.299 | 0.310 |
+| Precision (flagged sessions that buy) | 0.315 | 0.302 |
+| Recall (purchases that were flagged) | 0.608 | 0.605 |
+
+In practice, with the 0.20 threshold the service says "yes" to 31% of the test sessions, and those contain 60% of the purchases. About 3 in 10 flagged sessions buy, twice the overall rate. That suits cheap actions, such as a banner or a chat offer, better than expensive discounts.
+
+### Limitations
+
+- The data describes finished sessions. Early in a visit there are fewer pages and seconds than in the sessions the model was trained on, so the first scores are less reliable.
+- It covers one year of a single store, without January and April. November may not always be this strong, so the model should be retrained as new data comes in.
+- The dataset doesn't document how the Google Analytics metrics were calculated. Leaving them out is a conclusion from the data, explained in section 4.5 of the notebook.
 
 ## Cloud deployment (optional bonus)
 
