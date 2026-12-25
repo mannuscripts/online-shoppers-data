@@ -24,6 +24,5 @@ Thumbs.db
 # Data: keep the CSV, ignore the downloaded ZIP
 data/*.zip
 
-# Trained model: rebuilt by train.py.
-# Remove this line if you want to commit the model so the Docker image can be built without training first.
+# Trained model: rebuilt by train.py. The Docker image trains its own copy.
 model.bin

@@ -10,16 +10,16 @@ dependencies = [
     "pandas",
     "scikit-learn",
     "uvicorn",
-    "xgboost",
 ]
 
 [dependency-groups]
-# Only needed for the notebook, EDA and testing the service, not inside the Docker image
+# Only needed for the notebook and for testing the service, not inside the Docker image
 dev = [
     "jupyter",
     "matplotlib",
     "seaborn",
     "requests",
+    "xgboost",
 ]
 
 [tool.uv]

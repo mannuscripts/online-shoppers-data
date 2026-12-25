@@ -65,9 +65,9 @@ Manual alternative: open the [UCI dataset page](https://archive.ics.uci.edu/data
 ├── data/
 │   └── online_shoppers_intention.csv
 ├── notebook.ipynb          # data preparation, EDA, model selection and tuning
-├── train.py                # TODO: trains the final model and saves it to model.bin
-├── predict.py              # TODO: FastAPI service that loads the model and serves /predict
-└── Dockerfile              # TODO: container for the prediction service
+├── train.py                # trains the final model and saves it to model.bin
+├── predict.py              # FastAPI service that loads the model and serves /predict
+└── Dockerfile              # container for the prediction service
 ```
 
 ## How to run
@@ -81,8 +81,8 @@ This project uses [uv](https://docs.astral.sh/uv/) to manage Python and the virt
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # clone the repository and enter it
-git clone https://github.com/<your-username>/<repo-name>.git   # TODO: real URL
-cd <repo-name>
+git clone https://github.com/mannuscripts/online-shoppers-data.git
+cd online-shoppers-data
 
 # create the virtual environment in .venv and install all dependencies
 uv sync
@@ -105,33 +105,57 @@ uv run jupyter notebook notebook.ipynb
 
 ### 3. Train the final model
 
-<!-- TODO: fill in once train.py exists -->
-
 ```bash
 uv run python train.py
 ```
 
-This saves the trained model to `model.bin`.
+It trains the random forest chosen in the notebook on 80% of the sessions, measures it on the other 20% and saves it to `model.bin`. It takes a few seconds:
+
+```
+Trained on 9,864 sessions
+ROC AUC on 2,466 test sessions: 0.765
+Saved model.bin
+```
 
 ### 4. Run the prediction service locally
 
-<!-- TODO: fill in once predict.py exists; adjust the port if needed -->
+This step needs the `model.bin` created in step 3.
 
 ```bash
 uv run uvicorn predict:app --host 0.0.0.0 --port 9696
 ```
 
-Example request:
+Example request, with a real session from the test set:
 
 ```bash
 curl -X POST http://localhost:9696/predict \
   -H "Content-Type: application/json" \
-  -d '{"TODO": "add an example session from the test set"}'
+  -d '{
+    "administrative": 3, "administrative_duration": 40,
+    "informational": 0, "informational_duration": 0,
+    "productrelated": 24, "productrelated_duration": 3830,
+    "specialday": 0, "month": "Nov", "visitortype": "New_Visitor", "weekend": false,
+    "operatingsystems": 1, "browser": 1, "region": 7, "traffictype": 8
+  }'
 ```
+
+Answer:
+
+```json
+{"purchase_probability": 0.5276229578038448, "purchase": true}
+```
+
+`purchase` is `true` when the probability is 0.20 or more, the threshold chosen in the notebook. This session did end in a purchase.
+
+No `curl`, or using Windows PowerShell? Open http://localhost:9696/docs, expand `/predict` and click **Try it out** and **Execute**: the same example is already filled in.
+
+The fields are the features of the table above in lower case, without the three Google Analytics metrics. All of them are required. A wrong name or value is refused with a 422 error that says which field to fix, for example `"month": "Jun"` instead of `"June"`, as the dataset writes it.
+
+`GET /health` answers `{"status": "ok"}` while the service is up.
 
 ### 5. Run with Docker
 
-<!-- TODO: fill in once the Dockerfile exists -->
+The image installs the dependencies and trains its own model, so this works right after cloning, without the steps above. Docker has to be running.
 
 ```bash
 docker build -t online-shoppers .
