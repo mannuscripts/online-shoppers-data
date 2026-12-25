@@ -11,7 +11,9 @@ import threading
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 MODEL_PATH = Path("model.bin")
@@ -86,7 +88,16 @@ class Prediction(BaseModel):
     purchase: bool
 
 
-app = FastAPI(title="Online shoppers purchase prediction")
+# A session takes about 400 bytes. A huge request is refused before it fills the memory
+app = FastAPI(title="Online shoppers purchase prediction", max_body_size=10_000)
+
+
+@app.exception_handler(RequestValidationError)
+async def refuse(request: Request, error: RequestValidationError) -> JSONResponse:
+    # The default answer without the refused value. NaN and Infinity, for example, can't
+    # be written in JSON, and repeating them would turn the 422 into a 500 error
+    detail = [{key: item[key] for key in item if key != "input"} for item in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 @app.get("/health")
