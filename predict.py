@@ -7,6 +7,7 @@ The interactive documentation is at http://localhost:9696/docs
 """
 
 import pickle
+import threading
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -21,6 +22,10 @@ if not MODEL_PATH.exists():
 
 with MODEL_PATH.open("rb") as file:
     model = pickle.load(file)
+
+# scikit-learn changes a global list of Python while it predicts. Simultaneous predictions
+# can break that list and fill the log with warnings, so they are made one at a time
+model_lock = threading.Lock()
 
 # The upper limits only stop absurd numbers: a session lasts one day at most
 Pages = Annotated[int, Field(ge=0, le=10_000)]
@@ -85,7 +90,8 @@ app = FastAPI(title="Online shoppers purchase prediction")
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+async def health() -> dict[str, str]:
+    # async: answers without waiting in line behind the predictions
     return {"status": "ok"}
 
 
@@ -95,5 +101,6 @@ def predict(session: Session) -> Prediction:
     for name in ("operatingsystems", "browser", "region", "traffictype"):
         features[name] = str(features[name])  # categories in the model, not quantities
 
-    probability = float(model.predict_proba([features])[0, 1])
+    with model_lock:
+        probability = float(model.predict_proba([features])[0, 1])
     return Prediction(purchase_probability=probability, purchase=probability >= THRESHOLD)
