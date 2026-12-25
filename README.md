@@ -93,6 +93,7 @@ This project uses [uv](https://docs.astral.sh/uv/) to manage Python and the virt
 ```bash
 # install uv (Linux / macOS); see the uv docs for Windows
 curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env      # so that this terminal finds uv
 
 # clone the repository and enter it
 git clone https://github.com/mannuscripts/online-shoppers-data.git
