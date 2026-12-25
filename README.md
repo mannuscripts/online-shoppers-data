@@ -10,7 +10,7 @@ An online store wants to know, while a visitor is still browsing, how likely tha
 
 Most sessions on an e-commerce site end without buying anything. If the store can score each live session, it can act on the ones that are likely to convert but still hesitating: show a chat offer, a discount or free-shipping banner, or simply avoid interrupting visitors who are going to buy anyway.
 
-This project trains a binary classifier on browsing statistics from past sessions (pages visited, time on each page type, bounce and exit rates, month, visitor type and more) and predicts the probability that a session ends with a transaction (`Revenue = True`).
+This project trains a binary classifier on browsing statistics from past sessions (pages visited, time on each page type, month, visitor type, traffic source and more) and predicts the probability that a session ends with a transaction (`Revenue = True`).
 
 **How the model is used:** the model runs as a web service. The website backend sends the current session's statistics as JSON to the `/predict` endpoint and gets back a purchase probability and a yes/no decision, which it can use to decide whether to show an offer.
 
@@ -32,7 +32,7 @@ Each row is one session. The sessions cover one year, and each belongs to a diff
 | --- | --- |
 | `Administrative`, `Informational`, `ProductRelated` | Number of pages of each type visited in the session |
 | `Administrative_Duration`, `Informational_Duration`, `ProductRelated_Duration` | Time spent on each page type |
-| `BounceRates`, `ExitRates`, `PageValues` | Google Analytics metrics for the pages visited |
+| `BounceRates`, `ExitRates`, `PageValues` | Google Analytics metrics for the pages visited (left out of the model, see section 4.5 of the notebook) |
 | `SpecialDay` | Closeness of the visit to a special day such as Mother's Day or Valentine's Day |
 | `Month`, `Weekend` | When the session happened |
 | `OperatingSystems`, `Browser`, `Region`, `TrafficType` | Encoded technical and traffic-source information |
