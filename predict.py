@@ -32,6 +32,8 @@ model_lock = threading.Lock()
 # The upper limits only stop absurd numbers: a session lasts one day at most
 Pages = Annotated[int, Field(ge=0, le=10_000)]
 Seconds = Annotated[float, Field(ge=0, le=86_400)]
+# A new browser or traffic source can appear at any time, so any code is accepted.
+# The model ignores the codes that it has never seen
 Code = Annotated[int, Field(ge=1)]
 
 

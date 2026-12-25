@@ -53,6 +53,17 @@ Manual alternative: open the [UCI dataset page](https://archive.ics.uci.edu/data
 
 ## Project structure
 
+```mermaid
+flowchart LR
+    csv[("Past sessions<br/>(CSV)")] --> notebook["notebook.ipynb<br/>analysis and model choice"]
+    csv --> train["train.py"]
+    notebook -- "features and<br/>parameters" --> train
+    train --> model["model.bin"]
+    model --> service["predict.py<br/>web service"]
+    store["Store website"] -- "current session" --> service
+    service -- "purchase probability,<br/>yes or no" --> store
+```
+
 ```
 .
 ├── README.md
@@ -69,6 +80,7 @@ Manual alternative: open the [UCI dataset page](https://archive.ics.uci.edu/data
 ├── k8s/
 │   ├── deployment.yaml     # runs two copies of the container on Kubernetes
 │   └── service.yaml        # gives the copies one address
+├── tests/                  # checks of the model, the service and the download
 └── images/                 # screenshot shown in this README
 ```
 
@@ -153,6 +165,8 @@ No `curl`, or using Windows PowerShell? Open http://localhost:9696/docs, expand 
 
 The fields are the features of the table above in lower case, without the three Google Analytics metrics. All of them are required. A wrong name or value is refused with a 422 error that says which field to fix, for example `"month": "Jun"` instead of `"June"`, as the dataset writes it.
 
+The numeric codes (`operatingsystems`, `browser`, `region` and `traffictype`) are the exception. A new browser or traffic source can appear at any time, so a code that is not in the dataset is accepted, and the model ignores it.
+
 `GET /health` answers `{"status": "ok"}` while the service is up.
 
 ### 5. Run with Docker
@@ -197,6 +211,14 @@ To delete the cluster with everything in it:
 ```bash
 kind delete cluster --name online-shoppers
 ```
+
+### 7. Run the tests
+
+```bash
+uv run pytest
+```
+
+This takes a few seconds and only needs step 1. The tests train the model in a temporary folder and check its score, the answers of the service, the requests it has to refuse, many requests at once, and the download of the data.
 
 ## Results
 
